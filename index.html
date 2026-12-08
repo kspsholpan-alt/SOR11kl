@@ -1,0 +1,2164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>СОР №2 — Информатика и ИИ (11 класс) | Алгоритмы на графах</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f3f5f9;
+      color: #1e293b;
+    }
+    code, pre, .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .official-table th, .official-table td {
+      border: 1px solid #cbd5e1;
+      padding: 10px 14px;
+      vertical-align: top;
+    }
+    .official-table th {
+      background-color: #f8fafc;
+      font-weight: 600;
+      text-align: left;
+    }
+    .code-input {
+      font-family: 'JetBrains Mono', monospace;
+      border-bottom: 2px solid #2563eb;
+      background: #eff6ff;
+      color: #1e3a8a;
+      padding: 2px 6px;
+      border-radius: 4px 4px 0 0;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+    .code-input:focus {
+      background: #dbeafe;
+      border-bottom-color: #1d4ed8;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold shadow-sm">
+          11
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+            СОР №2 • Информатика и ИИ (11 класс)
+          </h1>
+          <p class="text-xs text-slate-500">Раздел «Алгоритмы на графах (Python)»</p>
+        </div>
+      </div>
+
+      <!-- Sticky Timer (visible only during active test) -->
+      <div id="header-timer-box" class="hidden items-center gap-3 bg-blue-50 border border-blue-200 px-3.5 py-1.5 rounded-lg">
+        <div class="text-xs text-slate-600 hidden sm:block">
+          <span id="header-student-name" class="font-semibold text-slate-900"></span>
+          <span class="mx-1 text-slate-400">|</span>
+          <span id="header-variant-label" class="font-medium text-blue-700"></span>
+        </div>
+        <div class="flex items-center gap-1.5 font-mono-code font-bold text-base text-blue-700" id="timer-display">
+          <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span id="timer-text">30:00</span>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="flex items-center gap-2">
+        <button id="btn-mode-student" onclick="switchToStudentMode()"
+          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-blue-600 text-white shadow-sm transition">
+          Режим ученика
+        </button>
+        <button id="btn-mode-teacher" onclick="openTeacherAuth()"
+          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+          Панель учителя
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="app-root" class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+    <!-- Dynamic views will be rendered here -->
+  </main>
+
+  <!-- Teacher Password Modal -->
+  <div id="teacher-auth-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Вход для учителя</h3>
+        <button onclick="closeTeacherAuth()" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <p class="text-sm text-slate-600 mb-4">
+        Введите пароль учителя для доступа к журналу оценок и просмотра работ учеников (по умолчанию: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800 font-semibold">1234</code>).
+      </p>
+      <input type="password" id="teacher-password-input" placeholder="Введите пароль..."
+        onkeydown="if(event.key==='Enter') submitTeacherAuth()"
+        class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none mb-2 text-sm" />
+      <p id="teacher-auth-error" class="text-xs text-red-600 mb-3 hidden">Неверный пароль. Попробуйте ещё раз.</p>
+      <div class="flex justify-end gap-2 mt-4">
+        <button onclick="closeTeacherAuth()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">
+          Отмена
+        </button>
+        <button onclick="submitTeacherAuth()" class="px-4 py-2 text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 rounded-lg shadow-sm">
+          Войти
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (No browser alert/confirm) -->
+  <div id="custom-confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 id="confirm-modal-title" class="text-lg font-bold text-slate-900 mb-2">Подтверждение</h3>
+      <p id="confirm-modal-text" class="text-sm text-slate-600 mb-6"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">
+          Отмена
+        </button>
+        <button id="confirm-modal-ok" class="px-4 py-2 text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 rounded-lg shadow-sm">
+          Подтвердить
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white text-sm px-4 py-3 rounded-lg shadow-lg transition-opacity"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. КОНФИГУРАЦИЯ ВАРИАНТОВ, ЗАДАНИЙ И ДЕСКРИПТОРОВ (20 БАЛЛОВ)
+    // =========================================================================
+    const TEACHER_PASS = '1234';
+    const EXAM_DURATION_SEC = 30 * 60; // 30 минут
+
+    // Инициализация облачного хранилища для сохранения работ между перезагрузками
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let submissionsCache = [];
+
+    const GRAPH_TYPE_TAGS = [
+      'ориентированный',
+      'неориентированный',
+      'взвешенный',
+      'невзвешенный',
+      'связный',
+      'несвязный'
+    ];
+
+    const VARIANTS_DATA = {
+      1: {
+        title: '1 вариант',
+        task1: {
+          terms: [
+            { id: 't1', label: '1. Граф' },
+            { id: 't2', label: '2. Вершина' },
+            { id: 't3', label: '3. Путь' },
+            { id: 't4', label: '4. Степень вершины' }
+          ],
+          definitions: [
+            { key: 'А', text: 'А) Последовательность вершин, соединённых рёбрами, без повторения вершин.' },
+            { key: 'Б', text: 'Б) Количество рёбер, соединённых с данной вершиной неориентированного графа.' },
+            { key: 'В', text: 'В) Совокупность вершин и связей (рёбер) между ними.' },
+            { key: 'Г', text: 'Г) Узел графа, обозначающий объект.' }
+          ],
+          correct: { t1: 'В', t2: 'Г', t3: 'А', t4: 'Б' },
+          descriptors: [
+            { criterion: 'Объясняет основные понятия теории графов', task: '1', text: 'Соотносит понятие «граф» с определением', max: 1 },
+            { criterion: 'Объясняет основные понятия теории графов', task: '1', text: 'Соотносит понятие «вершина» с определением', max: 1 },
+            { criterion: 'Объясняет основные понятия теории графов', task: '1', text: 'Соотносит понятие «путь» с определением', max: 1 },
+            { criterion: 'Объясняет основные понятия теории графов', task: '1', text: 'Соотносит понятие «степень вершины» с определением', max: 1 }
+          ]
+        },
+        task2: {
+          promptA: 'а) Укажи количество вершин и рёбер графа.',
+          promptB: 'б) Определи степень вершины B.',
+          promptC: 'в) Вычисли длину пути A–B–D.',
+          correct: {
+            vertices: '5',
+            edges: '6',
+            degree: '3',
+            pathLen: '8'
+          },
+          descriptors: [
+            { criterion: 'Применяет основные понятия теории графов', task: '2', text: 'Определяет количество вершин и рёбер графа (5 вершин, 6 рёбер)', max: 1 },
+            { criterion: 'Применяет основные понятия теории графов', task: '2', text: 'Определяет степень заданной вершины B (3)', max: 1 },
+            { criterion: 'Применяет основные понятия теории графов', task: '2', text: 'Вычисляет длину заданного пути A–B–D (8)', max: 1 }
+          ]
+        },
+        task3: {
+          correct: {
+            g1: ['ориентированный', 'невзвешенный', 'связный'],
+            g2: ['неориентированный', 'взвешенный', 'связный'],
+            g3: ['неориентированный', 'невзвешенный', 'несвязный']
+          },
+          descriptors: [
+            { criterion: 'Различает виды графов', task: '3', text: 'Определяет вид графа а) (ориентированный, невзвешенный, связный)', max: 1 },
+            { criterion: 'Различает виды графов', task: '3', text: 'Определяет вид графа б) (неориентированный, взвешенный, связный)', max: 1 },
+            { criterion: 'Различает виды графов', task: '3', text: 'Определяет вид графа в) (неориентированный, невзвешенный, несвязный)', max: 1 }
+          ]
+        },
+        task4: {
+          startCall: "bfs(graph, 'A')",
+          correct: {
+            blank1: 'popleft',
+            blank2: 'visited',
+            blank3: 'append',
+            order: 'ACBFDE'
+          },
+          orderDisplay: 'A C B F D E',
+          descriptors: [
+            { criterion: 'Реализует алгоритм поиска в ширину (BFS) на языке Python', task: '4', text: 'Записывает команду извлечения вершины из очереди (popleft)', max: 1 },
+            { criterion: 'Реализует алгоритм поиска в ширину (BFS) на языке Python', task: '4', text: 'Указывает список посещённых вершин (visited)', max: 1 },
+            { criterion: 'Реализует алгоритм поиска в ширину (BFS) на языке Python', task: '4', text: 'Записывает команду добавления вершины в очередь (append)', max: 1 },
+            { criterion: 'Реализует алгоритм поиска в ширину (BFS) на языке Python', task: '4', text: 'Определяет порядок обхода графа в ширину (A C B F D E)', max: 1 }
+          ]
+        },
+        task5: {
+          startCall: "dfs(graph, 1, visited)",
+          correct: {
+            blank1: 'append',
+            blank2: 'dfs',
+            order: '124563'
+          },
+          orderDisplay: '1 2 4 5 6 3',
+          descriptors: [
+            { criterion: 'Реализует алгоритм поиска в глубину (DFS) с использованием рекурсивной функции', task: '5', text: 'Записывает команду добавления вершины в список посещённых (append)', max: 1 },
+            { criterion: 'Реализует алгоритм поиска в глубину (DFS) с использованием рекурсивной функции', task: '5', text: 'Записывает рекурсивный вызов функции (dfs)', max: 1 },
+            { criterion: 'Реализует алгоритм поиска в глубину (DFS) с использованием рекурсивной функции', task: '5', text: 'Определяет порядок обхода графа в глубину (1 2 4 5 6 3)', max: 1 }
+          ]
+        },
+        task6: {
+          story: 'Курьеру необходимо доставить заказ со склада A в пункт G. На графе числа обозначают расстояния между пунктами в километрах.',
+          correct: {
+            routes: ['ABDFG', 'ACEG'],
+            dists: ['12', '15'],
+            shortestRoute: 'ABDFG',
+            shortestDist: '12'
+          },
+          display: {
+            routes: 'A–B–D–F–G и A–C–E–G',
+            dists: '12 км и 15 км',
+            shortest: 'A–B–D–F–G (12 км)'
+          },
+          descriptors: [
+            { criterion: 'Находит кратчайший путь во взвешенном графе', task: '6', text: 'Записывает два возможных маршрута (A–B–D–F–G и A–C–E–G)', max: 1 },
+            { criterion: 'Находит кратчайший путь во взвешенном графе', task: '6', text: 'Вычисляет расстояние каждого маршрута (12 км и 15 км)', max: 1 },
+            { criterion: 'Находит кратчайший путь во взвешенном графе', task: '6', text: 'Определяет кратчайший маршрут по расстоянию (A–B–D–F–G)', max: 1 }
+          ]
+        }
+      },
+      2: {
+        title: '2 вариант',
+        task1: {
+          terms: [
+            { id: 't1', label: '1. Ребро' },
+            { id: 't2', label: '2. Дуга' },
+            { id: 't3', label: '3. Вершина' },
+            { id: 't4', label: '4. Путь' }
+          ],
+          definitions: [
+            { key: 'А', text: 'А) Направленная связь между двумя вершинами, имеющая начало и конец.' },
+            { key: 'Б', text: 'Б) Узел графа, обозначающий объект.' },
+            { key: 'В', text: 'В) Последовательность вершин, соединённых рёбрами, без повторения вершин.' },
+            { key: 'Г', text: 'Г) Ненаправленная линия, соединяющая две вершины графа.' }
+          ],
+          correct: { t1: 'Г', t2: 'А', t3: 'Б', t4: 'В' },
+          descriptors: [
+            { criterion: 'Объясняет основные понятия теории графов', task: '1', text: 'Соотносит понятие «ребро» с определением', max: 1 },
+            { criterion: 'Объясняет основные понятия теории графов', task: '1', text: 'Соотносит понятие «дуга» с определением', max: 1 },
+            { criterion: 'Объясняет основные понятия теории графов', task: '1', text: 'Соотносит понятие «вершина» с определением', max: 1 },
+            { criterion: 'Объясняет основные понятия теории графов', task: '1', text: 'Соотносит понятие «путь» с определением', max: 1 }
+          ]
+        },
+        task2: {
+          promptA: 'а) Укажи количество вершин и рёбер графа.',
+          promptB: 'б) Определи степень вершины C.',
+          promptC: 'в) Вычисли длину пути A–B–D–F.',
+          correct: {
+            vertices: '6',
+            edges: '7',
+            degree: '3',
+            pathLen: '13'
+          },
+          descriptors: [
+            { criterion: 'Применяет основные понятия теории графов', task: '2', text: 'Определяет количество вершин и рёбер графа (6 вершин, 7 рёбер)', max: 1 },
+            { criterion: 'Применяет основные понятия теории графов', task: '2', text: 'Определяет степень заданной вершины C (3)', max: 1 },
+            { criterion: 'Применяет основные понятия теории графов', task: '2', text: 'Вычисляет длину заданного пути A–B–D–F (13)', max: 1 }
+          ]
+        },
+        task3: {
+          correct: {
+            g1: ['неориентированный', 'взвешенный', 'связный'],
+            g2: ['неориентированный', 'невзвешенный', 'несвязный'],
+            g3: ['ориентированный', 'невзвешенный', 'связный']
+          },
+          descriptors: [
+            { criterion: 'Различает виды графов', task: '3', text: 'Определяет вид графа а) (неориентированный, взвешенный, связный)', max: 1 },
+            { criterion: 'Различает виды графов', task: '3', text: 'Определяет вид графа б) (неориентированный, невзвешенный, несвязный)', max: 1 },
+            { criterion: 'Различает виды графов', task: '3', text: 'Определяет вид графа в) (ориентированный, невзвешенный, связный)', max: 1 }
+          ]
+        },
+        task4: {
+          startCall: "bfs(graph, 'A')",
+          correct: {
+            blank1: 'start',
+            blank2: 'popleft',
+            blank3: 'append',
+            order: 'ADBEC F'.replace(/\s+/g, '')
+          },
+          orderDisplay: 'A D B E C F',
+          descriptors: [
+            { criterion: 'Реализует алгоритм поиска в ширину (BFS) на языке Python', task: '4', text: 'Указывает начальную вершину очереди (start)', max: 1 },
+            { criterion: 'Реализует алгоритм поиска в ширину (BFS) на языке Python', task: '4', text: 'Записывает команду извлечения вершины из очереди (popleft)', max: 1 },
+            { criterion: 'Реализует алгоритм поиска в ширину (BFS) на языке Python', task: '4', text: 'Записывает команду добавления вершины в список посещённых (append)', max: 1 },
+            { criterion: 'Реализует алгоритм поиска в ширину (BFS) на языке Python', task: '4', text: 'Определяет порядок обхода графа в ширину (A D B E C F)', max: 1 }
+          ]
+        },
+        task5: {
+          startCall: "dfs(graph, 1, visited)",
+          correct: {
+            blank1: 'visited',
+            blank2: 'dfs',
+            order: '134526'
+          },
+          orderDisplay: '1 3 4 5 2 6',
+          descriptors: [
+            { criterion: 'Реализует алгоритм поиска в глубину (DFS) с использованием рекурсивной функции', task: '5', text: 'Указывает список посещённых вершин (visited)', max: 1 },
+            { criterion: 'Реализует алгоритм поиска в глубину (DFS) с использованием рекурсивной функции', task: '5', text: 'Записывает рекурсивный вызов функции (dfs)', max: 1 },
+            { criterion: 'Реализует алгоритм поиска в глубину (DFS) с использованием рекурсивной функции', task: '5', text: 'Определяет порядок обхода графа в глубину (1 3 4 5 2 6)', max: 1 }
+          ]
+        },
+        task6: {
+          story: 'Водителю необходимо доставить груз с базы A в магазин G. На графе числа обозначают расстояния между пунктами в километрах.',
+          correct: {
+            routes: ['ABDFG', 'ACEG'],
+            dists: ['15', '12'],
+            shortestRoute: 'ACEG',
+            shortestDist: '12'
+          },
+          display: {
+            routes: 'A–B–D–F–G и A–C–E–G',
+            dists: '15 км и 12 км',
+            shortest: 'A–C–E–G (12 км)'
+          },
+          descriptors: [
+            { criterion: 'Находит кратчайший путь во взвешенном графе', task: '6', text: 'Записывает два возможных маршрута (A–B–D–F–G и A–C–E–G)', max: 1 },
+            { criterion: 'Находит кратчайший путь во взвешенном графе', task: '6', text: 'Вычисляет расстояние каждого маршрута (15 км и 12 км)', max: 1 },
+            { criterion: 'Находит кратчайший путь во взвешенном графе', task: '6', text: 'Определяет кратчайший маршрут по расстоянию (A–C–E–G)', max: 1 }
+          ]
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+    // =========================================================================
+    let state = {
+      view: 'title', // 'title' | 'exam' | 'student-result' | 'teacher-dashboard' | 'teacher-review'
+      student: {
+        firstName: '',
+        lastName: '',
+        grade: '11',
+        variantChoice: '1' // '1' | '2' | 'random'
+      },
+      activeVariant: 1,
+      timeLeft: EXAM_DURATION_SEC,
+      timerInterval: null,
+      answers: createEmptyAnswers(),
+      lastSubmission: null,
+      reviewedSubmissionId: null
+    };
+
+    function createEmptyAnswers() {
+      return {
+        t1: { t1: '', t2: '', t3: '', t4: '' },
+        t2: { vertices: '', edges: '', degree: '', pathLen: '' },
+        t3: { g1: [], g2: [], g3: [] },
+        t4: { blank1: '', blank2: '', blank3: '', order: '' },
+        t5: { blank1: '', blank2: '', order: '' },
+        t6: { route1: '', route2: '', dist1: '', dist2: '', shortest: '' }
+      };
+    }
+
+    function loadSubmissions() {
+      return [...submissionsCache].sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+    }
+
+    async function initCloudStorage() {
+      if (!firebaseConfig) return;
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) return;
+
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'sor2_submissions');
+        onSnapshot(
+          colRef,
+          (snapshot) => {
+            const items = [];
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              items.push({
+                ...data,
+                id: docSnap.id,
+                answers: typeof data.answersJson === 'string' ? JSON.parse(data.answersJson) : (data.answers || createEmptyAnswers()),
+                gradeInfo: typeof data.gradeInfoJson === 'string' ? JSON.parse(data.gradeInfoJson) : (data.gradeInfo || { totalScore: 0, maxScore: 20, percent: 0, errorsCount: 20, descriptorResults: [], itemChecks: {} })
+              });
+            });
+            submissionsCache = items;
+            if (state.view === 'teacher-dashboard' || state.view === 'teacher-review') {
+              render();
+            }
+          },
+          (err) => {
+            console.error('Ошибка синхронизации журнала:', err);
+          }
+        );
+      } catch (e) {
+        console.error('Ошибка подключения облачного хранилища:', e);
+      }
+    }
+    async function finalizeExam(autoSubmitted) {
+      stopTimer();
+      const grade = gradeSubmission(state.activeVariant, state.answers);
+      const now = new Date();
+      const timestamp = now.toLocaleString('ru-RU', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const subId = 'sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const submission = {
+        id: subId,
+        createdAtMs: Date.now(),
+        firstName: state.student.firstName.trim(),
+        lastName: state.student.lastName.trim(),
+        grade: state.student.grade.trim() || '11',
+        variant: state.activeVariant,
+        submittedAt: timestamp,
+        autoSubmitted,
+        answers: JSON.parse(JSON.stringify(state.answers)),
+        gradeInfo: grade
+      };
+
+      submissionsCache.unshift(submission);
+      state.lastSubmission = submission;
+      state.view = 'student-result';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (db && currentUser) {
+        try {
+          const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'sor2_submissions', subId);
+          await setDoc(docRef, {
+            id: subId,
+            createdAtMs: submission.createdAtMs,
+            firstName: submission.firstName,
+            lastName: submission.lastName,
+            grade: submission.grade,
+            variant: submission.variant,
+            submittedAt: submission.submittedAt,
+            autoSubmitted: submission.autoSubmitted,
+            answersJson: JSON.stringify(submission.answers),
+            gradeInfoJson: JSON.stringify(submission.gradeInfo)
+          });
+        } catch (err) {
+          console.error('Не удалось сохранить работу в облако:', err);
+          showToast('Ошибка сохранения в облачный журнал.');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. ГЕНЕРАТОР ВЕКТОРНЫХ SVG-СХЕМ ДЛЯ ВСЕХ ЗАДАНИЙ (ВАРИАНТЫ 1 И 2)
+    // =========================================================================
+    function renderEdgeWeight(x, y, text) {
+      return `
+        <rect x="${x - 13}" y="${y - 11}" width="26" height="22" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+        <text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">${text}</text>
+      `;
+    }
+
+    function renderNode(x, y, label, fill = '#dbeafe', stroke = '#2563eb', textFill = '#1e3a8a') {
+      return `
+        <circle cx="${x}" cy="${y}" r="20" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>
+        <text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${textFill}">${label}</text>
+      `;
+    }
+
+    function getTask2SVG(variant) {
+      if (variant === 1) {
+        // A(50,115), B(175,45), C(175,185), D(335,45), E(455,145)
+        return `
+          <svg viewBox="0 0 510 230" class="w-full max-w-lg mx-auto bg-slate-50/70 rounded-xl border border-slate-200 p-2">
+            <line x1="50" y1="115" x2="175" y2="45" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="50" y1="115" x2="175" y2="185" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="175" y1="45" x2="175" y2="185" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="175" y1="45" x2="335" y2="45" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="175" y1="185" x2="335" y2="45" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="335" y1="45" x2="455" y2="145" stroke="#64748b" stroke-width="2.2"/>
+            ${renderEdgeWeight(112, 80, '3')}
+            ${renderEdgeWeight(112, 150, '4')}
+            ${renderEdgeWeight(175, 115, '2')}
+            ${renderEdgeWeight(255, 45, '5')}
+            ${renderEdgeWeight(255, 115, '6')}
+            ${renderEdgeWeight(395, 95, '2')}
+            ${renderNode(50, 115, 'A')}
+            ${renderNode(175, 45, 'B')}
+            ${renderNode(175, 185, 'C')}
+            ${renderNode(335, 45, 'D')}
+            ${renderNode(455, 145, 'E')}
+          </svg>
+        `;
+      } else {
+        // Variant 2: A(45,115), B(165,45), C(165,185), D(315,45), E(315,185), F(455,115)
+        return `
+          <svg viewBox="0 0 510 230" class="w-full max-w-lg mx-auto bg-slate-50/70 rounded-xl border border-slate-200 p-2">
+            <line x1="45" y1="115" x2="165" y2="45" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="45" y1="115" x2="165" y2="185" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="165" y1="45" x2="165" y2="185" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="165" y1="45" x2="315" y2="45" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="165" y1="185" x2="315" y2="185" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="315" y1="45" x2="315" y2="185" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="315" y1="45" x2="455" y2="115" stroke="#64748b" stroke-width="2.2"/>
+            ${renderEdgeWeight(105, 80, '4')}
+            ${renderEdgeWeight(105, 150, '2')}
+            ${renderEdgeWeight(165, 115, '3')}
+            ${renderEdgeWeight(240, 45, '6')}
+            ${renderEdgeWeight(240, 185, '5')}
+            ${renderEdgeWeight(315, 115, '1')}
+            ${renderEdgeWeight(385, 80, '3')}
+            ${renderNode(45, 115, 'A')}
+            ${renderNode(165, 45, 'B')}
+            ${renderNode(165, 185, 'C')}
+            ${renderNode(315, 45, 'D')}
+            ${renderNode(315, 185, 'E')}
+            ${renderNode(455, 115, 'F')}
+          </svg>
+        `;
+      }
+    }
+
+    function getTask3SVG(variant) {
+      const arrowMarker = `
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#1e293b"/>
+          </marker>
+        </defs>
+      `;
+
+      if (variant === 1) {
+        return `
+          <svg viewBox="0 0 680 215" class="w-full bg-slate-50/70 rounded-xl border border-slate-200 p-2">
+            ${arrowMarker}
+            <!-- Subgraph a) -->
+            <text x="20" y="26" font-size="16" font-weight="700" fill="#0f172a">а)</text>
+            <line x1="55" y1="55" x2="175" y2="55" stroke="#1e293b" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="175" y1="55" x2="175" y2="170" stroke="#1e293b" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="55" y1="55" x2="175" y2="170" stroke="#1e293b" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="175" y1="170" x2="55" y2="170" stroke="#1e293b" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="55" y1="170" x2="55" y2="55" stroke="#1e293b" stroke-width="2" marker-end="url(#arrow)"/>
+            ${renderNode(55, 55, '1', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(175, 55, '2', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(175, 170, '3', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(55, 170, '4', '#ffffff', '#1e293b', '#0f172a')}
+
+            <!-- Subgraph b) -->
+            <text x="240" y="26" font-size="16" font-weight="700" fill="#0f172a">б)</text>
+            <line x1="280" y1="55" x2="405" y2="55" stroke="#1e293b" stroke-width="2"/>
+            <line x1="405" y1="55" x2="405" y2="170" stroke="#1e293b" stroke-width="2"/>
+            <line x1="280" y1="55" x2="405" y2="170" stroke="#1e293b" stroke-width="2"/>
+            <line x1="280" y1="55" x2="280" y2="170" stroke="#1e293b" stroke-width="2"/>
+            <line x1="280" y1="170" x2="405" y2="170" stroke="#1e293b" stroke-width="2"/>
+            <text x="342" y="46" text-anchor="middle" font-size="12" font-weight="600">12</text>
+            <text x="422" y="115" text-anchor="middle" font-size="12" font-weight="600">7</text>
+            <text x="332" y="124" text-anchor="middle" font-size="12" font-weight="600">20</text>
+            <text x="265" y="115" text-anchor="middle" font-size="12" font-weight="600">9</text>
+            <text x="342" y="190" text-anchor="middle" font-size="12" font-weight="600">15</text>
+            ${renderNode(280, 55, 'A', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(405, 55, 'B', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(405, 170, 'C', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(280, 170, 'D', '#ffffff', '#1e293b', '#0f172a')}
+
+            <!-- Subgraph c) -->
+            <text x="465" y="26" font-size="16" font-weight="700" fill="#0f172a">в)</text>
+            <line x1="500" y1="55" x2="575" y2="55" stroke="#1e293b" stroke-width="2"/>
+            <line x1="575" y1="55" x2="535" y2="170" stroke="#1e293b" stroke-width="2"/>
+            <line x1="635" y1="55" x2="635" y2="170" stroke="#1e293b" stroke-width="2"/>
+            ${renderNode(500, 55, '1', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(575, 55, '2', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(535, 170, '3', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(635, 55, '4', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(635, 170, '5', '#ffffff', '#1e293b', '#0f172a')}
+          </svg>
+        `;
+      } else {
+        return `
+          <svg viewBox="0 0 680 215" class="w-full bg-slate-50/70 rounded-xl border border-slate-200 p-2">
+            ${arrowMarker}
+            <!-- Subgraph a) -->
+            <text x="20" y="26" font-size="16" font-weight="700" fill="#0f172a">а)</text>
+            <line x1="55" y1="55" x2="175" y2="55" stroke="#1e293b" stroke-width="2"/>
+            <line x1="175" y1="55" x2="175" y2="170" stroke="#1e293b" stroke-width="2"/>
+            <line x1="55" y1="55" x2="175" y2="170" stroke="#1e293b" stroke-width="2"/>
+            <line x1="55" y1="170" x2="175" y2="170" stroke="#1e293b" stroke-width="2"/>
+            <text x="115" y="46" text-anchor="middle" font-size="12" font-weight="600">7</text>
+            <text x="190" y="115" text-anchor="middle" font-size="12" font-weight="600">4</text>
+            <text x="103" y="122" text-anchor="middle" font-size="12" font-weight="600">10</text>
+            <text x="115" y="190" text-anchor="middle" font-size="12" font-weight="600">3</text>
+            ${renderNode(55, 55, 'A', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(175, 55, 'B', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(175, 170, 'C', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(55, 170, 'D', '#ffffff', '#1e293b', '#0f172a')}
+
+            <!-- Subgraph b) -->
+            <text x="240" y="26" font-size="16" font-weight="700" fill="#0f172a">б)</text>
+            <line x1="275" y1="55" x2="365" y2="55" stroke="#1e293b" stroke-width="2"/>
+            <line x1="275" y1="55" x2="320" y2="170" stroke="#1e293b" stroke-width="2"/>
+            <line x1="365" y1="55" x2="320" y2="170" stroke="#1e293b" stroke-width="2"/>
+            <line x1="420" y1="55" x2="420" y2="170" stroke="#1e293b" stroke-width="2"/>
+            ${renderNode(275, 55, '1', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(365, 55, '2', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(320, 170, '3', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(420, 55, '4', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(420, 170, '5', '#ffffff', '#1e293b', '#0f172a')}
+
+            <!-- Subgraph c) -->
+            <text x="475" y="26" font-size="16" font-weight="700" fill="#0f172a">в)</text>
+            <line x1="515" y1="55" x2="635" y2="55" stroke="#1e293b" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="635" y1="55" x2="635" y2="170" stroke="#1e293b" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="635" y1="170" x2="515" y2="55" stroke="#1e293b" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="515" y1="55" x2="515" y2="170" stroke="#1e293b" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="515" y1="170" x2="635" y2="170" stroke="#1e293b" stroke-width="2" marker-end="url(#arrow)"/>
+            ${renderNode(515, 55, 'A', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(635, 55, 'B', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(635, 170, 'C', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(515, 170, 'D', '#ffffff', '#1e293b', '#0f172a')}
+          </svg>
+        `;
+      }
+    }
+
+    function getTask4SVG(variant) {
+      if (variant === 1) {
+        // A(170,40), B(95,115), C(245,115), D(45,190), E(145,190), F(245,190)
+        return `
+          <svg viewBox="0 0 300 230" class="w-full max-w-xs mx-auto bg-slate-50/70 rounded-xl border border-slate-200 p-2">
+            <line x1="170" y1="40" x2="95" y2="115" stroke="#1e293b" stroke-width="2"/>
+            <line x1="170" y1="40" x2="245" y2="115" stroke="#1e293b" stroke-width="2"/>
+            <line x1="95" y1="115" x2="45" y2="190" stroke="#1e293b" stroke-width="2"/>
+            <line x1="95" y1="115" x2="145" y2="190" stroke="#1e293b" stroke-width="2"/>
+            <line x1="245" y1="115" x2="245" y2="190" stroke="#1e293b" stroke-width="2"/>
+            <line x1="145" y1="190" x2="245" y2="190" stroke="#1e293b" stroke-width="2"/>
+            ${renderNode(170, 40, 'A', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(95, 115, 'B', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(245, 115, 'C', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(45, 190, 'D', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(145, 190, 'E', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(245, 190, 'F', '#ffffff', '#1e293b', '#0f172a')}
+          </svg>
+        `;
+      } else {
+        // Hexagon: A(45,115), B(105,50), C(195,50), F(255,115), E(195,180), D(105,180)
+        return `
+          <svg viewBox="0 0 300 230" class="w-full max-w-xs mx-auto bg-slate-50/70 rounded-xl border border-slate-200 p-2">
+            <line x1="45" y1="115" x2="105" y2="50" stroke="#1e293b" stroke-width="2"/>
+            <line x1="105" y1="50" x2="195" y2="50" stroke="#1e293b" stroke-width="2"/>
+            <line x1="195" y1="50" x2="255" y2="115" stroke="#1e293b" stroke-width="2"/>
+            <line x1="255" y1="115" x2="195" y2="180" stroke="#1e293b" stroke-width="2"/>
+            <line x1="195" y1="180" x2="105" y2="180" stroke="#1e293b" stroke-width="2"/>
+            <line x1="105" y1="180" x2="45" y2="115" stroke="#1e293b" stroke-width="2"/>
+            ${renderNode(45, 115, 'A', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(105, 50, 'B', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(195, 50, 'C', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(255, 115, 'F', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(195, 180, 'E', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(105, 180, 'D', '#ffffff', '#1e293b', '#0f172a')}
+          </svg>
+        `;
+      }
+    }
+
+    function getTask5SVG(variant) {
+      if (variant === 1) {
+        return `
+          <svg viewBox="0 0 300 230" class="w-full max-w-xs mx-auto bg-slate-50/70 rounded-xl border border-slate-200 p-2">
+            <line x1="170" y1="40" x2="95" y2="115" stroke="#1e293b" stroke-width="2"/>
+            <line x1="170" y1="40" x2="245" y2="115" stroke="#1e293b" stroke-width="2"/>
+            <line x1="95" y1="115" x2="45" y2="190" stroke="#1e293b" stroke-width="2"/>
+            <line x1="95" y1="115" x2="145" y2="190" stroke="#1e293b" stroke-width="2"/>
+            <line x1="245" y1="115" x2="245" y2="190" stroke="#1e293b" stroke-width="2"/>
+            <line x1="145" y1="190" x2="245" y2="190" stroke="#1e293b" stroke-width="2"/>
+            ${renderNode(170, 40, '1', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(95, 115, '2', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(245, 115, '3', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(45, 190, '4', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(145, 190, '5', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(245, 190, '6', '#ffffff', '#1e293b', '#0f172a')}
+          </svg>
+        `;
+      } else {
+        // 1(45,115), 2(110,50), 5(195,50), 6(265,50), 3(110,180), 4(195,180)
+        return `
+          <svg viewBox="0 0 310 230" class="w-full max-w-xs mx-auto bg-slate-50/70 rounded-xl border border-slate-200 p-2">
+            <line x1="45" y1="115" x2="110" y2="50" stroke="#1e293b" stroke-width="2"/>
+            <line x1="45" y1="115" x2="110" y2="180" stroke="#1e293b" stroke-width="2"/>
+            <line x1="110" y1="50" x2="195" y2="50" stroke="#1e293b" stroke-width="2"/>
+            <line x1="110" y1="180" x2="195" y2="180" stroke="#1e293b" stroke-width="2"/>
+            <line x1="195" y1="50" x2="195" y2="180" stroke="#1e293b" stroke-width="2"/>
+            <line x1="195" y1="50" x2="265" y2="50" stroke="#1e293b" stroke-width="2"/>
+            ${renderNode(45, 115, '1', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(110, 50, '2', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(195, 50, '5', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(265, 50, '6', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(110, 180, '3', '#ffffff', '#1e293b', '#0f172a')}
+            ${renderNode(195, 180, '4', '#ffffff', '#1e293b', '#0f172a')}
+          </svg>
+        `;
+      }
+    }
+
+    function getTask6SVG(variant) {
+      const w = variant === 1
+        ? { ab: '4', bd: '3', df: '2', fg: '3', ac: '2', ce: '5', eg: '8' }
+        : { ab: '3', bd: '6', df: '4', fg: '2', ac: '5', ce: '3', eg: '4' };
+
+      return `
+        <svg viewBox="0 0 600 210" class="w-full max-w-2xl mx-auto bg-slate-50/70 rounded-xl border border-slate-200 p-2">
+          <!-- Upper route A - B - D - F - G -->
+          <line x1="45" y1="105" x2="170" y2="45" stroke="#64748b" stroke-width="2.2"/>
+          <line x1="170" y1="45" x2="300" y2="45" stroke="#64748b" stroke-width="2.2"/>
+          <line x1="300" y1="45" x2="430" y2="45" stroke="#64748b" stroke-width="2.2"/>
+          <line x1="430" y1="45" x2="555" y2="105" stroke="#64748b" stroke-width="2.2"/>
+          <!-- Lower route A - C - E - G -->
+          <line x1="45" y1="105" x2="170" y2="165" stroke="#64748b" stroke-width="2.2"/>
+          <line x1="170" y1="165" x2="310" y2="165" stroke="#64748b" stroke-width="2.2"/>
+          <line x1="310" y1="165" x2="555" y2="105" stroke="#64748b" stroke-width="2.2"/>
+
+          ${renderEdgeWeight(107, 75, w.ab)}
+          ${renderEdgeWeight(235, 45, w.bd)}
+          ${renderEdgeWeight(365, 45, w.df)}
+          ${renderEdgeWeight(492, 75, w.fg)}
+
+          ${renderEdgeWeight(107, 135, w.ac)}
+          ${renderEdgeWeight(240, 165, w.ce)}
+          ${renderEdgeWeight(432, 135, w.eg)}
+
+          ${renderNode(45, 105, 'A')}
+          ${renderNode(170, 45, 'B')}
+          ${renderNode(300, 45, 'D')}
+          ${renderNode(430, 45, 'F')}
+          ${renderNode(170, 165, 'C')}
+          ${renderNode(310, 165, 'E')}
+          ${renderNode(555, 105, 'G')}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 4. АВТОМАТИЧЕСКАЯ ПРОВЕРКА ОТВЕТОВ И ПОДСЧЁТ БАЛЛОВ (20 БАЛЛОВ)
+    // =========================================================================
+    function normalizeSeq(str) {
+      return (str || '')
+        .toUpperCase()
+        .replace(/КМ|KM/g, '')
+        .replace(/[^A-ZА-Я0-9]/g, '');
+    }
+
+    function normalizeNum(str) {
+      const m = (str || '').match(/\d+/);
+      return m ? m[0] : '';
+    }
+
+    function normalizeCodeToken(str) {
+      return (str || '').trim().replace(/\(\)$/, '');
+    }
+
+    function arraysEqualSet(a, b) {
+      if (!Array.isArray(a) || !Array.isArray(b)) return false;
+      if (a.length !== b.length) return false;
+      const sa = [...a].sort();
+      const sb = [...b].sort();
+      return sa.every((v, idx) => v === sb[idx]);
+    }
+
+    function gradeSubmission(variantNum, ans) {
+      const v = VARIANTS_DATA[variantNum];
+      const descriptorResults = [];
+      const itemChecks = {};
+
+      // --- Задание 1 (4 балла) ---
+      ['t1', 't2', 't3', 't4'].forEach((key, idx) => {
+        const ok = (ans.t1[key] || '').trim() === v.task1.correct[key];
+        itemChecks[`t1_${key}`] = ok;
+        descriptorResults.push({
+          ...v.task1.descriptors[idx],
+          earned: ok ? 1 : 0,
+          studentVal: ans.t1[key] || '—',
+          correctVal: v.task1.correct[key]
+        });
+      });
+
+      // --- Задание 2 (3 балла) ---
+      const ok2a = normalizeNum(ans.t2.vertices) === v.task2.correct.vertices &&
+                   normalizeNum(ans.t2.edges) === v.task2.correct.edges;
+      const ok2b = normalizeNum(ans.t2.degree) === v.task2.correct.degree;
+      const ok2c = normalizeNum(ans.t2.pathLen) === v.task2.correct.pathLen;
+      itemChecks.t2_a = ok2a;
+      itemChecks.t2_b = ok2b;
+      itemChecks.t2_c = ok2c;
+
+      descriptorResults.push({
+        ...v.task2.descriptors[0],
+        earned: ok2a ? 1 : 0,
+        studentVal: `вершин: ${ans.t2.vertices || '—'}, рёбер: ${ans.t2.edges || '—'}`,
+        correctVal: `вершин: ${v.task2.correct.vertices}, рёбер: ${v.task2.correct.edges}`
+      });
+      descriptorResults.push({
+        ...v.task2.descriptors[1],
+        earned: ok2b ? 1 : 0,
+        studentVal: ans.t2.degree || '—',
+        correctVal: v.task2.correct.degree
+      });
+      descriptorResults.push({
+        ...v.task2.descriptors[2],
+        earned: ok2c ? 1 : 0,
+        studentVal: ans.t2.pathLen || '—',
+        correctVal: v.task2.correct.pathLen
+      });
+
+      // --- Задание 3 (3 балла) ---
+      ['g1', 'g2', 'g3'].forEach((gKey, idx) => {
+        const ok = arraysEqualSet(ans.t3[gKey] || [], v.task3.correct[gKey]);
+        itemChecks[`t3_${gKey}`] = ok;
+        descriptorResults.push({
+          ...v.task3.descriptors[idx],
+          earned: ok ? 1 : 0,
+          studentVal: (ans.t3[gKey] && ans.t3[gKey].length) ? ans.t3[gKey].join(', ') : '—',
+          correctVal: v.task3.correct[gKey].join(', ')
+        });
+      });
+
+      // --- Задание 4 (4 балла) ---
+      const ok4_1 = normalizeCodeToken(ans.t4.blank1) === v.task4.correct.blank1;
+      const ok4_2 = normalizeCodeToken(ans.t4.blank2) === v.task4.correct.blank2;
+      const ok4_3 = normalizeCodeToken(ans.t4.blank3) === v.task4.correct.blank3;
+      const ok4_ord = normalizeSeq(ans.t4.order) === v.task4.correct.order;
+      itemChecks.t4_1 = ok4_1;
+      itemChecks.t4_2 = ok4_2;
+      itemChecks.t4_3 = ok4_3;
+      itemChecks.t4_order = ok4_ord;
+
+      descriptorResults.push({
+        ...v.task4.descriptors[0],
+        earned: ok4_1 ? 1 : 0,
+        studentVal: ans.t4.blank1 || '—',
+        correctVal: v.task4.correct.blank1
+      });
+      descriptorResults.push({
+        ...v.task4.descriptors[1],
+        earned: ok4_2 ? 1 : 0,
+        studentVal: ans.t4.blank2 || '—',
+        correctVal: v.task4.correct.blank2
+      });
+      descriptorResults.push({
+        ...v.task4.descriptors[2],
+        earned: ok4_3 ? 1 : 0,
+        studentVal: ans.t4.blank3 || '—',
+        correctVal: v.task4.correct.blank3
+      });
+      descriptorResults.push({
+        ...v.task4.descriptors[3],
+        earned: ok4_ord ? 1 : 0,
+        studentVal: ans.t4.order || '—',
+        correctVal: v.task4.orderDisplay
+      });
+
+      // --- Задание 5 (3 балла) ---
+      const ok5_1 = normalizeCodeToken(ans.t5.blank1) === v.task5.correct.blank1;
+      const ok5_2 = normalizeCodeToken(ans.t5.blank2) === v.task5.correct.blank2;
+      const ok5_ord = normalizeSeq(ans.t5.order) === v.task5.correct.order;
+      itemChecks.t5_1 = ok5_1;
+      itemChecks.t5_2 = ok5_2;
+      itemChecks.t5_order = ok5_ord;
+
+      descriptorResults.push({
+        ...v.task5.descriptors[0],
+        earned: ok5_1 ? 1 : 0,
+        studentVal: ans.t5.blank1 || '—',
+        correctVal: v.task5.correct.blank1
+      });
+      descriptorResults.push({
+        ...v.task5.descriptors[1],
+        earned: ok5_2 ? 1 : 0,
+        studentVal: ans.t5.blank2 || '—',
+        correctVal: v.task5.correct.blank2
+      });
+      descriptorResults.push({
+        ...v.task5.descriptors[2],
+        earned: ok5_ord ? 1 : 0,
+        studentVal: ans.t5.order || '—',
+        correctVal: v.task5.orderDisplay
+      });
+
+      // --- Задание 6 (3 балла) ---
+      const r1 = normalizeSeq(ans.t6.route1);
+      const r2 = normalizeSeq(ans.t6.route2);
+      const expRoutes = v.task6.correct.routes;
+      const ok6_a = (r1 !== r2) && expRoutes.includes(r1) && expRoutes.includes(r2);
+
+      const d1 = normalizeNum(ans.t6.dist1);
+      const d2 = normalizeNum(ans.t6.dist2);
+      const expDists = v.task6.correct.dists;
+      // Принимаем как в порядке маршрутов, так и пару чисел
+      const ok6_b = (d1 !== d2) && expDists.includes(d1) && expDists.includes(d2);
+
+      const sh = normalizeSeq(ans.t6.shortest);
+      const ok6_c = sh === v.task6.correct.shortestRoute ||
+                    sh === v.task6.correct.shortestDist ||
+                    sh.includes(v.task6.correct.shortestRoute);
+
+      itemChecks.t6_a = ok6_a;
+      itemChecks.t6_b = ok6_b;
+      itemChecks.t6_c = ok6_c;
+
+      descriptorResults.push({
+        ...v.task6.descriptors[0],
+        earned: ok6_a ? 1 : 0,
+        studentVal: `${ans.t6.route1 || '—'} ; ${ans.t6.route2 || '—'}`,
+        correctVal: v.task6.display.routes
+      });
+      descriptorResults.push({
+        ...v.task6.descriptors[1],
+        earned: ok6_b ? 1 : 0,
+        studentVal: `${ans.t6.dist1 || '—'} ; ${ans.t6.dist2 || '—'}`,
+        correctVal: v.task6.display.dists
+      });
+      descriptorResults.push({
+        ...v.task6.descriptors[2],
+        earned: ok6_c ? 1 : 0,
+        studentVal: ans.t6.shortest || '—',
+        correctVal: v.task6.display.shortest
+      });
+
+      const totalScore = descriptorResults.reduce((sum, d) => sum + d.earned, 0);
+      const maxScore = 20;
+      const percent = Math.round((totalScore / maxScore) * 100);
+      const errorsCount = maxScore - totalScore;
+
+      return {
+        totalScore,
+        maxScore,
+        percent,
+        errorsCount,
+        descriptorResults,
+        itemChecks
+      };
+    }
+
+    // =========================================================================
+    // 5. УПРАВЛЕНИЕ ТАЙМЕРОМ И НАВИГАЦИЕЙ
+    // =========================================================================
+    function startTimer() {
+      stopTimer();
+      state.timeLeft = EXAM_DURATION_SEC;
+      updateTimerUI();
+      state.timerInterval = setInterval(() => {
+        state.timeLeft--;
+        updateTimerUI();
+        if (state.timeLeft <= 0) {
+          stopTimer();
+          showToast('Время вышло! Работа отправлена автоматически.');
+          finalizeExam(true);
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function updateTimerUI() {
+      const box = document.getElementById('header-timer-box');
+      const textEl = document.getElementById('timer-text');
+      const displayEl = document.getElementById('timer-display');
+      if (!box || !textEl) return;
+
+      if (state.view === 'exam') {
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+        document.getElementById('header-student-name').textContent =
+          `${state.student.lastName} ${state.student.firstName}`;
+        document.getElementById('header-variant-label').textContent =
+          `${state.activeVariant} вариант`;
+
+        const mins = Math.floor(Math.max(0, state.timeLeft) / 60);
+        const secs = Math.max(0, state.timeLeft) % 60;
+        textEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+        if (state.timeLeft <= 180) {
+          displayEl.classList.remove('text-blue-700');
+          displayEl.classList.add('text-red-600');
+        } else {
+          displayEl.classList.remove('text-red-600');
+          displayEl.classList.add('text-blue-700');
+        }
+      } else {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }
+    }
+
+    function updateModeButtons() {
+      const btnStudent = document.getElementById('btn-mode-student');
+      const btnTeacher = document.getElementById('btn-mode-teacher');
+      const isTeacher = state.view === 'teacher-dashboard' || state.view === 'teacher-review';
+
+      if (isTeacher) {
+        btnTeacher.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-blue-600 text-white shadow-sm transition flex items-center gap-1.5';
+        btnStudent.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition';
+      } else {
+        btnStudent.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-blue-600 text-white shadow-sm transition';
+        btnTeacher.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition flex items-center gap-1.5';
+      }
+    }
+
+    function switchToStudentMode() {
+      if (state.view === 'exam') {
+        render();
+        return;
+      }
+      state.view = 'title';
+      render();
+    }
+
+    function openTeacherAuth() {
+      if (state.view === 'teacher-dashboard' || state.view === 'teacher-review') {
+        state.view = 'teacher-dashboard';
+        render();
+        return;
+      }
+      const modal = document.getElementById('teacher-auth-modal');
+      const input = document.getElementById('teacher-password-input');
+      const err = document.getElementById('teacher-auth-error');
+      err.classList.add('hidden');
+      input.value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeTeacherAuth() {
+      const modal = document.getElementById('teacher-auth-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitTeacherAuth() {
+      const input = document.getElementById('teacher-password-input');
+      const err = document.getElementById('teacher-auth-error');
+      if (input.value.trim() === TEACHER_PASS) {
+        closeTeacherAuth();
+        if (state.view === 'exam') {
+          stopTimer();
+        }
+        state.view = 'teacher-dashboard';
+        render();
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function openConfirmModal(title, text, onConfirm) {
+      const modal = document.getElementById('custom-confirm-modal');
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-text').textContent = text;
+      const okBtn = document.getElementById('confirm-modal-ok');
+      okBtn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('custom-confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-box');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3500);
+    }
+
+    // =========================================================================
+    // 6. РЕНДЕРИНГ ЭКРАНОВ
+    // =========================================================================
+    function render() {
+      updateModeButtons();
+      updateTimerUI();
+      const root = document.getElementById('app-root');
+
+      if (state.view === 'title') {
+        root.innerHTML = renderTitleScreen();
+      } else if (state.view === 'exam') {
+        root.innerHTML = renderExamScreen(state.activeVariant, state.answers, false, null);
+      } else if (state.view === 'student-result') {
+        root.innerHTML = renderStudentResultScreen();
+      } else if (state.view === 'teacher-dashboard') {
+        root.innerHTML = renderTeacherDashboard();
+      } else if (state.view === 'teacher-review') {
+        root.innerHTML = renderTeacherReview();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // ЭКРАН 1: ОФИЦИАЛЬНЫЙ ТИТУЛЬНЫЙ ЛИСТ СОР + РЕГИСТРАЦИЯ УЧЕНИКА
+    // -------------------------------------------------------------------------
+    function renderTitleScreen() {
+      const canStart = state.student.firstName.trim().length > 0 && state.student.lastName.trim().length > 0;
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Official Header Banner -->
+          <div class="bg-slate-900 text-white px-6 py-5 border-b border-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-200 border border-blue-400/30">
+                Суммативное оценивание за раздел (СОР №2)
+              </span>
+              <span class="text-xs text-slate-300">2 четверть • 11 класс</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold mt-2">
+              СОР №2 по предмету «Информатика и ИИ» за 11 класс
+            </h2>
+            <p class="text-slate-300 text-sm sm:text-base mt-1">
+              Раздел «Алгоритмы на графах (Python)»
+            </p>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-6">
+            <!-- Official Specification Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm official-table border-collapse">
+                <tbody>
+                  <tr>
+                    <th class="w-1/3 text-slate-800">Цели обучения</th>
+                    <td class="text-slate-700 space-y-1.5 leading-relaxed">
+                      <div><strong>11.2.1.1</strong> объяснять основные понятия теории графов (граф, вершина, ребро, путь, дуга, степень вершины);</div>
+                      <div><strong>11.2.1.2</strong> различать виды графов (ориентированные, неориентированные, взвешенные, невзвешенные, связные, несвязные);</div>
+                      <div><strong>11.2.2.1</strong> реализовывать алгоритм поиска в ширину (BFS) на языке Python и применять его для пошагового обхода невзвешенного графа;</div>
+                      <div><strong>11.2.2.2</strong> реализовывать алгоритм поиска в глубину (DFS) на языке Python с использованием рекурсивных функций;</div>
+                      <div><strong>11.2.2.3</strong> применять алгоритмы обхода графов для нахождения кратчайшего пути в прикладных задачах (маршрутизация, логистика).</div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th class="text-slate-800">Критерии оценивания</th>
+                    <td class="text-slate-700">
+                      <p class="font-medium text-slate-900 mb-1">Обучающийся:</p>
+                      <ul class="list-disc list-inside space-y-0.5">
+                        <li>Объясняет основные понятия теории графов.</li>
+                        <li>Применяет основные понятия теории графов.</li>
+                        <li>Различает виды графов.</li>
+                        <li>Реализует алгоритм поиска в ширину (BFS) на языке Python.</li>
+                        <li>Реализует алгоритм поиска в глубину (DFS) с использованием рекурсии.</li>
+                        <li>Находит кратчайший путь во взвешенном графе.</li>
+                      </ul>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th class="text-slate-800">Уровень мыслительных навыков</th>
+                    <td class="text-slate-700">Знание и понимание, применение.</td>
+                  </tr>
+                  <tr>
+                    <th class="text-slate-800">Время выполнения</th>
+                    <td class="text-slate-700 font-medium">30 минут</td>
+                  </tr>
+                  <tr>
+                    <th class="text-slate-800">Максимальный балл</th>
+                    <td class="text-slate-700 font-semibold text-blue-700">20 баллов (6 заданий)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Student Registration Box -->
+            <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-5 sm:p-6">
+              <h3 class="text-base font-bold text-slate-900 mb-1">Данные обучающегося</h3>
+              <p class="text-xs text-slate-600 mb-4">
+                Заполните фамилию, имя и выберите вариант перед началом выполнения работы. После нажатия кнопки запустится таймер на 30 минут.
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Фамилия *</label>
+                  <input type="text" id="reg-lastname" value="${escapeHtml(state.student.lastName)}"
+                    oninput="handleRegInput()"
+                    placeholder="Например: Ахметов"
+                    class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Имя *</label>
+                  <input type="text" id="reg-firstname" value="${escapeHtml(state.student.firstName)}"
+                    oninput="handleRegInput()"
+                    placeholder="Например: Амир"
+                    class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Класс</label>
+                  <input type="text" id="reg-grade" value="${escapeHtml(state.student.grade)}"
+                    oninput="handleRegInput()"
+                    placeholder="11"
+                    class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                </div>
+              </div>
+
+              <div class="mt-4">
+                <label class="block text-xs font-semibold text-slate-700 mb-2">Выбор варианта</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  ${[
+                    { val: '1', label: '1 вариант', desc: 'Стандартный бланк №1' },
+                    { val: '2', label: '2 вариант', desc: 'Стандартный бланк №2' },
+                    { val: 'random', label: 'Случайный вариант', desc: 'Автоматический выбор (1 или 2)' }
+                  ].map(opt => `
+                    <label class="cursor-pointer flex items-start gap-2.5 p-3 rounded-lg border ${state.student.variantChoice === opt.val ? 'bg-white border-blue-600 ring-1 ring-blue-600' : 'bg-white/70 border-slate-300 hover:bg-white'} transition">
+                      <input type="radio" name="variantChoice" value="${opt.val}"
+                        ${state.student.variantChoice === opt.val ? 'checked' : ''}
+                        onchange="state.student.variantChoice = '${opt.val}'; render();"
+                        class="mt-0.5 text-blue-600 focus:ring-blue-500" />
+                      <div>
+                        <div class="text-sm font-semibold text-slate-900">${opt.label}</div>
+                        <div class="text-xs text-slate-500">${opt.desc}</div>
+                      </div>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+                <span class="text-xs text-slate-500">* Обязательные поля для сохранения результата в журнале учителя</span>
+                <button id="btn-start-exam" onclick="startExam()" ${canStart ? '' : 'disabled'}
+                  class="px-6 py-3 rounded-xl font-semibold text-sm text-white shadow-sm transition flex items-center gap-2
+                  ${canStart ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer' : 'bg-slate-400 cursor-not-allowed'}">
+                  <span>Начать выполнение СОР</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleRegInput() {
+      const ln = document.getElementById('reg-lastname').value;
+      const fn = document.getElementById('reg-firstname').value;
+      const gr = document.getElementById('reg-grade').value;
+      state.student.lastName = ln;
+      state.student.firstName = fn;
+      state.student.grade = gr;
+
+      const btn = document.getElementById('btn-start-exam');
+      const ok = fn.trim().length > 0 && ln.trim().length > 0;
+      btn.disabled = !ok;
+      if (ok) {
+        btn.className = 'px-6 py-3 rounded-xl font-semibold text-sm text-white shadow-sm transition flex items-center gap-2 bg-blue-600 hover:bg-blue-700 cursor-pointer';
+      } else {
+        btn.className = 'px-6 py-3 rounded-xl font-semibold text-sm text-white shadow-sm transition flex items-center gap-2 bg-slate-400 cursor-not-allowed';
+      }
+    }
+
+    function startExam() {
+      if (!state.student.firstName.trim() || !state.student.lastName.trim()) return;
+      if (state.student.variantChoice === 'random') {
+        state.activeVariant = Math.random() < 0.5 ? 1 : 2;
+      } else {
+        state.activeVariant = Number(state.student.variantChoice);
+      }
+      state.answers = createEmptyAnswers();
+      state.view = 'exam';
+      startTimer();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // -------------------------------------------------------------------------
+    // ЭКРАН 2 (И РЕЖИМ ПРОСМОТРА УЧИТЕЛЯ): ВСЕ 6 ЗАДАНИЙ СОР
+    // -------------------------------------------------------------------------
+    function renderExamScreen(variantNum, answers, isReviewMode, gradeInfo) {
+      const v = VARIANTS_DATA[variantNum];
+      const dis = isReviewMode ? 'disabled' : '';
+
+      const reviewBanner = (ok, correctText) => {
+        if (!isReviewMode || !gradeInfo) return '';
+        return ok
+          ? `<div class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">✓ Верно (+1 балл)</div>`
+          : `<div class="mt-2 inline-flex flex-wrap items-center gap-1.5 text-xs font-semibold text-red-700 bg-red-50 border border-red-200 px-2.5 py-1 rounded-md">✕ Ошибка (0 баллов) • Эталон: <span class="underline">${escapeHtml(correctText)}</span></div>`;
+      };
+
+      return `
+        <div class="space-y-6">
+          <!-- Title Strip -->
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-blue-600">СОР №2 • Информатика и ИИ • 11 класс</div>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">
+                Раздел «Алгоритмы на графах (Python)» — ${v.title}
+              </h2>
+            </div>
+            <div class="text-right text-xs text-slate-500">
+              <div>Максимум: <strong class="text-slate-800">20 баллов</strong></div>
+              <div>Заданий: <strong class="text-slate-800">6</strong></div>
+            </div>
+          </div>
+
+          <!-- ЗАДАНИЕ 1 [4 балла] -->
+          <section class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+            <div class="flex items-start justify-between gap-2 mb-4">
+              <h3 class="text-base font-bold text-slate-900">
+                1) Установи соответствие между терминами и их определениями.
+              </h3>
+              <span class="shrink-0 px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-bold text-xs">[4 балла]</span>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 mb-4 space-y-1.5 text-sm text-slate-700">
+              ${v.task1.definitions.map(d => `<div>${d.text}</div>`).join('')}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${v.task1.terms.map(term => {
+                const val = answers.t1[term.id] || '';
+                const ok = isReviewMode && gradeInfo ? gradeInfo.itemChecks[`t1_${term.id}`] : null;
+                const borderClass = isReviewMode
+                  ? (ok ? 'border-emerald-500 bg-emerald-50/40' : 'border-red-500 bg-red-50/40')
+                  : 'border-slate-200 bg-white';
+                return `
+                  <div class="p-3 rounded-lg border ${borderClass} flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-3">
+                      <span class="font-semibold text-sm text-slate-800">${term.label}</span>
+                      <select ${dis} onchange="state.answers.t1['${term.id}'] = this.value"
+                        class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm font-medium bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                        <option value="">— Выберите —</option>
+                        ${['А', 'Б', 'В', 'Г'].map(letter => `
+                          <option value="${letter}" ${val === letter ? 'selected' : ''}>${letter}</option>
+                        `).join('')}
+                      </select>
+                    </div>
+                    ${isReviewMode ? reviewBanner(ok, v.task1.correct[term.id]) : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- ЗАДАНИЕ 2 [3 балла] -->
+          <section class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+            <div class="flex items-start justify-between gap-2 mb-4">
+              <h3 class="text-base font-bold text-slate-900">
+                2) Рассмотри схему транспортной сети.
+              </h3>
+              <span class="shrink-0 px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-bold text-xs">[3 балла]</span>
+            </div>
+
+            <div class="mb-5">${getTask2SVG(variantNum)}</div>
+
+            <div class="space-y-4">
+              <!-- 2а -->
+              <div class="p-3.5 rounded-lg border ${isReviewMode ? (gradeInfo.itemChecks.t2_a ? 'border-emerald-400 bg-emerald-50/30' : 'border-red-400 bg-red-50/30') : 'border-slate-200'}">
+                <div class="text-sm font-medium text-slate-800 mb-2">${v.task2.promptA}</div>
+                <div class="flex flex-wrap items-center gap-4">
+                  <label class="flex items-center gap-2 text-sm text-slate-700">
+                    <span>Количество вершин:</span>
+                    <input type="text" ${dis} value="${escapeHtml(answers.t2.vertices)}"
+                      oninput="state.answers.t2.vertices = this.value"
+                      placeholder="Число"
+                      class="w-24 px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none" />
+                  </label>
+                  <label class="flex items-center gap-2 text-sm text-slate-700">
+                    <span>Количество рёбер:</span>
+                    <input type="text" ${dis} value="${escapeHtml(answers.t2.edges)}"
+                      oninput="state.answers.t2.edges = this.value"
+                      placeholder="Число"
+                      class="w-24 px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none" />
+                  </label>
+                </div>
+                ${isReviewMode ? reviewBanner(gradeInfo.itemChecks.t2_a, `вершин: ${v.task2.correct.vertices}, рёбер: ${v.task2.correct.edges}`) : ''}
+              </div>
+
+              <!-- 2б -->
+              <div class="p-3.5 rounded-lg border ${isReviewMode ? (gradeInfo.itemChecks.t2_b ? 'border-emerald-400 bg-emerald-50/30' : 'border-red-400 bg-red-50/30') : 'border-slate-200'}">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-sm font-medium text-slate-800">${v.task2.promptB}</span>
+                  <input type="text" ${dis} value="${escapeHtml(answers.t2.degree)}"
+                    oninput="state.answers.t2.degree = this.value"
+                    placeholder="Ответ"
+                    class="w-28 px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none" />
+                </div>
+                ${isReviewMode ? reviewBanner(gradeInfo.itemChecks.t2_b, v.task2.correct.degree) : ''}
+              </div>
+
+              <!-- 2в -->
+              <div class="p-3.5 rounded-lg border ${isReviewMode ? (gradeInfo.itemChecks.t2_c ? 'border-emerald-400 bg-emerald-50/30' : 'border-red-400 bg-red-50/30') : 'border-slate-200'}">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-sm font-medium text-slate-800">${v.task2.promptC}</span>
+                  <input type="text" ${dis} value="${escapeHtml(answers.t2.pathLen)}"
+                    oninput="state.answers.t2.pathLen = this.value"
+                    placeholder="Длина пути"
+                    class="w-28 px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none" />
+                </div>
+                ${isReviewMode ? reviewBanner(gradeInfo.itemChecks.t2_c, v.task2.correct.pathLen) : ''}
+              </div>
+            </div>
+          </section>
+
+          <!-- ЗАДАНИЕ 3 [3 балла] -->
+          <section class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <h3 class="text-base font-bold text-slate-900">
+                3) Определи вид графа по рисунку, используя подсказки:
+              </h3>
+              <span class="shrink-0 px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-bold text-xs">[3 балла]</span>
+            </div>
+            <p class="text-xs text-slate-600 mb-4">
+              Для каждого рисунка (а, б, в) выберите <strong>3 характеристики</strong> (направленность, наличие весов, связность).
+            </p>
+
+            <div class="mb-5">${getTask3SVG(variantNum)}</div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${[
+                { key: 'g1', label: 'Граф а)' },
+                { key: 'g2', label: 'Граф б)' },
+                { key: 'g3', label: 'Граф в)' }
+              ].map(item => {
+                const selected = answers.t3[item.key] || [];
+                const ok = isReviewMode && gradeInfo ? gradeInfo.itemChecks[`t3_${item.key}`] : null;
+                return `
+                  <div class="p-3.5 rounded-lg border ${isReviewMode ? (ok ? 'border-emerald-400 bg-emerald-50/30' : 'border-red-400 bg-red-50/30') : 'border-slate-200 bg-slate-50/50'}">
+                    <div class="font-bold text-sm text-slate-900 mb-2">${item.label}</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${GRAPH_TYPE_TAGS.map(tag => {
+                        const active = selected.includes(tag);
+                        return `
+                          <button type="button" ${dis}
+                            onclick="toggleGraphTag('${item.key}', '${tag}')"
+                            class="px-2.5 py-1 rounded-md text-xs font-medium border transition
+                            ${active
+                              ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
+                              : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+                            ${tag}
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                    ${isReviewMode ? reviewBanner(ok, v.task3.correct[item.key].join(', ')) : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- ЗАДАНИЕ 4 [4 балла] -->
+          <section class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+            <div class="flex items-start justify-between gap-2 mb-4">
+              <h3 class="text-base font-bold text-slate-900">
+                4) Дан граф и программа обхода графа в ширину (BFS) на языке Python.
+              </h3>
+              <span class="shrink-0 px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-bold text-xs">[4 балла]</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center mb-4">
+              <div class="lg:col-span-7 bg-slate-900 text-slate-100 rounded-xl p-4 overflow-x-auto text-xs sm:text-sm leading-relaxed font-mono-code">
+                ${renderBFSCodeBlock(variantNum, answers.t4, dis)}
+              </div>
+              <div class="lg:col-span-5">
+                ${getTask4SVG(variantNum)}
+              </div>
+            </div>
+
+            ${isReviewMode ? `
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+                <div>${reviewBanner(gradeInfo.itemChecks.t4_1, `(1) ${v.task4.correct.blank1}`)}</div>
+                <div>${reviewBanner(gradeInfo.itemChecks.t4_2, `(2) ${v.task4.correct.blank2}`)}</div>
+                <div>${reviewBanner(gradeInfo.itemChecks.t4_3, `(3) ${v.task4.correct.blank3}`)}</div>
+              </div>
+            ` : ''}
+
+            <div class="p-3.5 rounded-lg border ${isReviewMode ? (gradeInfo.itemChecks.t4_order ? 'border-emerald-400 bg-emerald-50/30' : 'border-red-400 bg-red-50/30') : 'border-slate-200'}">
+              <label class="block text-sm font-medium text-slate-800 mb-2">
+                б) Запиши порядок обхода вершин, который выведет программа (через пробел):
+              </label>
+              <input type="text" ${dis} value="${escapeHtml(answers.t4.order)}"
+                oninput="state.answers.t4.order = this.value"
+                placeholder="Например: A B C D E F"
+                class="w-full sm:w-80 px-3.5 py-2 border border-slate-300 rounded-lg text-sm font-mono-code bg-white focus:ring-2 focus:ring-blue-500 outline-none" />
+              ${isReviewMode ? reviewBanner(gradeInfo.itemChecks.t4_order, v.task4.orderDisplay) : ''}
+            </div>
+          </section>
+
+          <!-- ЗАДАНИЕ 5 [3 балла] -->
+          <section class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+            <div class="flex items-start justify-between gap-2 mb-4">
+              <h3 class="text-base font-bold text-slate-900">
+                5) Дан граф и рекурсивная функция обхода графа в глубину (DFS) на языке Python.
+              </h3>
+              <span class="shrink-0 px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-bold text-xs">[3 балла]</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center mb-4">
+              <div class="lg:col-span-7 bg-slate-900 text-slate-100 rounded-xl p-4 overflow-x-auto text-xs sm:text-sm leading-relaxed font-mono-code">
+                ${renderDFSCodeBlock(variantNum, answers.t5, dis)}
+              </div>
+              <div class="lg:col-span-5">
+                ${getTask5SVG(variantNum)}
+              </div>
+            </div>
+
+            ${isReviewMode ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+                <div>${reviewBanner(gradeInfo.itemChecks.t5_1, `(1) ${v.task5.correct.blank1}`)}</div>
+                <div>${reviewBanner(gradeInfo.itemChecks.t5_2, `(2) ${v.task5.correct.blank2}`)}</div>
+              </div>
+            ` : ''}
+
+            <div class="p-3.5 rounded-lg border ${isReviewMode ? (gradeInfo.itemChecks.t5_order ? 'border-emerald-400 bg-emerald-50/30' : 'border-red-400 bg-red-50/30') : 'border-slate-200'}">
+              <label class="block text-sm font-medium text-slate-800 mb-2">
+                б) Запиши порядок обхода вершин, который выведет программа (через пробел):
+              </label>
+              <input type="text" ${dis} value="${escapeHtml(answers.t5.order)}"
+                oninput="state.answers.t5.order = this.value"
+                placeholder="Например: 1 2 3 4 5 6"
+                class="w-full sm:w-80 px-3.5 py-2 border border-slate-300 rounded-lg text-sm font-mono-code bg-white focus:ring-2 focus:ring-blue-500 outline-none" />
+              ${isReviewMode ? reviewBanner(gradeInfo.itemChecks.t5_order, v.task5.orderDisplay) : ''}
+            </div>
+          </section>
+
+          <!-- ЗАДАНИЕ 6 [3 балла] -->
+          <section class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <h3 class="text-base font-bold text-slate-900">
+                6) ${v.task6.story}
+              </h3>
+              <span class="shrink-0 px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-bold text-xs">[3 балла]</span>
+            </div>
+
+            <div class="mb-5">${getTask6SVG(variantNum)}</div>
+
+            <div class="space-y-4">
+              <!-- 6а -->
+              <div class="p-3.5 rounded-lg border ${isReviewMode ? (gradeInfo.itemChecks.t6_a ? 'border-emerald-400 bg-emerald-50/30' : 'border-red-400 bg-red-50/30') : 'border-slate-200'}">
+                <div class="text-sm font-medium text-slate-800 mb-2">а) Запиши два возможных маршрута из A в G:</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input type="text" ${dis} value="${escapeHtml(answers.t6.route1)}"
+                    oninput="state.answers.t6.route1 = this.value"
+                    placeholder="1-й маршрут (например: A-B-D-F-G)"
+                    class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none" />
+                  <input type="text" ${dis} value="${escapeHtml(answers.t6.route2)}"
+                    oninput="state.answers.t6.route2 = this.value"
+                    placeholder="2-й маршрут (например: A-C-E-G)"
+                    class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none" />
+                </div>
+                ${isReviewMode ? reviewBanner(gradeInfo.itemChecks.t6_a, v.task6.display.routes) : ''}
+              </div>
+
+              <!-- 6б -->
+              <div class="p-3.5 rounded-lg border ${isReviewMode ? (gradeInfo.itemChecks.t6_b ? 'border-emerald-400 bg-emerald-50/30' : 'border-red-400 bg-red-50/30') : 'border-slate-200'}">
+                <div class="text-sm font-medium text-slate-800 mb-2">б) Вычисли расстояние каждого маршрута (в км):</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input type="text" ${dis} value="${escapeHtml(answers.t6.dist1)}"
+                    oninput="state.answers.t6.dist1 = this.value"
+                    placeholder="Длина 1-го маршрута (км)"
+                    class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none" />
+                  <input type="text" ${dis} value="${escapeHtml(answers.t6.dist2)}"
+                    oninput="state.answers.t6.dist2 = this.value"
+                    placeholder="Длина 2-го маршрута (км)"
+                    class="px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none" />
+                </div>
+                ${isReviewMode ? reviewBanner(gradeInfo.itemChecks.t6_b, v.task6.display.dists) : ''}
+              </div>
+
+              <!-- 6в -->
+              <div class="p-3.5 rounded-lg border ${isReviewMode ? (gradeInfo.itemChecks.t6_c ? 'border-emerald-400 bg-emerald-50/30' : 'border-red-400 bg-red-50/30') : 'border-slate-200'}">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-sm font-medium text-slate-800">в) Укажи кратчайший маршрут по расстоянию:</span>
+                  <input type="text" ${dis} value="${escapeHtml(answers.t6.shortest)}"
+                    oninput="state.answers.t6.shortest = this.value"
+                    placeholder="Например: A-B-D-F-G"
+                    class="w-full sm:w-64 px-3 py-1.5 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none" />
+                </div>
+                ${isReviewMode ? reviewBanner(gradeInfo.itemChecks.t6_c, v.task6.display.shortest) : ''}
+              </div>
+            </div>
+          </section>
+
+          ${!isReviewMode ? `
+            <div class="bg-white rounded-xl border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+              <div class="text-xs sm:text-sm text-slate-600">
+                Перед отправкой убедитесь, что вы заполнили все поля в заданиях 1–6.
+              </div>
+              <button onclick="confirmFinishExam()"
+                class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span>Завершить и сдать работу</span>
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderBFSCodeBlock(variantNum, t4Ans, dis) {
+      if (variantNum === 1) {
+        return `<pre class="leading-7">graph = {
+    <span class="text-emerald-400">'A'</span>: [<span class="text-emerald-400">'C'</span>, <span class="text-emerald-400">'B'</span>],
+    <span class="text-emerald-400">'B'</span>: [<span class="text-emerald-400">'A'</span>, <span class="text-emerald-400">'D'</span>, <span class="text-emerald-400">'E'</span>],
+    <span class="text-emerald-400">'C'</span>: [<span class="text-emerald-400">'A'</span>, <span class="text-emerald-400">'F'</span>],
+    <span class="text-emerald-400">'D'</span>: [<span class="text-emerald-400">'B'</span>],
+    <span class="text-emerald-400">'E'</span>: [<span class="text-emerald-400">'B'</span>, <span class="text-emerald-400">'F'</span>],
+    <span class="text-emerald-400">'F'</span>: [<span class="text-emerald-400">'C'</span>, <span class="text-emerald-400">'E'</span>]
+}
+<span class="text-sky-400">from</span> collections <span class="text-sky-400">import</span> deque
+<span class="text-sky-400">def</span> <span class="text-amber-300">bfs</span>(graph, start):
+    visited = [start]
+    queue = deque([start])
+    <span class="text-sky-400">while</span> queue:
+        v = queue.<input type="text" ${dis} value="${escapeHtml(t4Ans.blank1)}" oninput="state.answers.t4.blank1=this.value" placeholder="(1)" class="code-input w-24 text-center text-xs sm:text-sm" />()  <span class="text-slate-400"># (1)</span>
+        <span class="text-amber-300">print</span>(v, end=<span class="text-emerald-400">' '</span>)
+        <span class="text-sky-400">for</span> u <span class="text-sky-400">in</span> graph[v]:
+            <span class="text-sky-400">if</span> u <span class="text-sky-400">not in</span> <input type="text" ${dis} value="${escapeHtml(t4Ans.blank2)}" oninput="state.answers.t4.blank2=this.value" placeholder="(2)" class="code-input w-24 text-center text-xs sm:text-sm" />:  <span class="text-slate-400"># (2)</span>
+                visited.append(u)
+                queue.<input type="text" ${dis} value="${escapeHtml(t4Ans.blank3)}" oninput="state.answers.t4.blank3=this.value" placeholder="(3)" class="code-input w-24 text-center text-xs sm:text-sm" />(u)  <span class="text-slate-400"># (3)</span>
+
+bfs(graph, <span class="text-emerald-400">'A'</span>)</pre>`;
+      } else {
+        return `<pre class="leading-7">graph = {
+    <span class="text-emerald-400">'A'</span>: [<span class="text-emerald-400">'D'</span>, <span class="text-emerald-400">'B'</span>],
+    <span class="text-emerald-400">'B'</span>: [<span class="text-emerald-400">'A'</span>, <span class="text-emerald-400">'C'</span>],
+    <span class="text-emerald-400">'C'</span>: [<span class="text-emerald-400">'B'</span>, <span class="text-emerald-400">'F'</span>],
+    <span class="text-emerald-400">'D'</span>: [<span class="text-emerald-400">'A'</span>, <span class="text-emerald-400">'E'</span>],
+    <span class="text-emerald-400">'E'</span>: [<span class="text-emerald-400">'D'</span>, <span class="text-emerald-400">'F'</span>],
+    <span class="text-emerald-400">'F'</span>: [<span class="text-emerald-400">'C'</span>, <span class="text-emerald-400">'E'</span>]
+}
+<span class="text-sky-400">from</span> collections <span class="text-sky-400">import</span> deque
+<span class="text-sky-400">def</span> <span class="text-amber-300">bfs</span>(graph, start):
+    visited = [start]
+    queue = deque([<input type="text" ${dis} value="${escapeHtml(t4Ans.blank1)}" oninput="state.answers.t4.blank1=this.value" placeholder="(1)" class="code-input w-24 text-center text-xs sm:text-sm" />])  <span class="text-slate-400"># (1)</span>
+    <span class="text-sky-400">while</span> queue:
+        v = queue.<input type="text" ${dis} value="${escapeHtml(t4Ans.blank2)}" oninput="state.answers.t4.blank2=this.value" placeholder="(2)" class="code-input w-24 text-center text-xs sm:text-sm" />()  <span class="text-slate-400"># (2)</span>
+        <span class="text-amber-300">print</span>(v, end=<span class="text-emerald-400">' '</span>)
+        <span class="text-sky-400">for</span> u <span class="text-sky-400">in</span> graph[v]:
+            <span class="text-sky-400">if</span> u <span class="text-sky-400">not in</span> visited:
+                visited.<input type="text" ${dis} value="${escapeHtml(t4Ans.blank3)}" oninput="state.answers.t4.blank3=this.value" placeholder="(3)" class="code-input w-24 text-center text-xs sm:text-sm" />(u)  <span class="text-slate-400"># (3)</span>
+                queue.append(u)
+
+bfs(graph, <span class="text-emerald-400">'A'</span>)</pre>`;
+      }
+    }
+
+    function renderDFSCodeBlock(variantNum, t5Ans, dis) {
+      if (variantNum === 1) {
+        return `<pre class="leading-7">graph = {
+    1: [2, 3],
+    2: [1, 4, 5],
+    3: [1, 6],
+    4: [2],
+    5: [2, 6],
+    6: [3, 5]
+}
+<span class="text-sky-400">def</span> <span class="text-amber-300">dfs</span>(graph, v, visited):
+    visited.<input type="text" ${dis} value="${escapeHtml(t5Ans.blank1)}" oninput="state.answers.t5.blank1=this.value" placeholder="(1)" class="code-input w-24 text-center text-xs sm:text-sm" />(v)  <span class="text-slate-400"># (1)</span>
+    <span class="text-amber-300">print</span>(v, end=<span class="text-emerald-400">' '</span>)
+    <span class="text-sky-400">for</span> u <span class="text-sky-400">in</span> graph[v]:
+        <span class="text-sky-400">if</span> u <span class="text-sky-400">not in</span> visited:
+            <input type="text" ${dis} value="${escapeHtml(t5Ans.blank2)}" oninput="state.answers.t5.blank2=this.value" placeholder="(2)" class="code-input w-24 text-center text-xs sm:text-sm" />(graph, u, visited)  <span class="text-slate-400"># (2)</span>
+
+visited = []
+dfs(graph, 1, visited)</pre>`;
+      } else {
+        return `<pre class="leading-7">graph = {
+    1: [3, 2],
+    2: [1, 5],
+    3: [1, 4],
+    4: [3, 5],
+    5: [2, 4, 6],
+    6: [5]
+}
+<span class="text-sky-400">def</span> <span class="text-amber-300">dfs</span>(graph, v, visited):
+    visited.append(v)
+    <span class="text-amber-300">print</span>(v, end=<span class="text-emerald-400">' '</span>)
+    <span class="text-sky-400">for</span> u <span class="text-sky-400">in</span> graph[v]:
+        <span class="text-sky-400">if</span> u <span class="text-sky-400">not in</span> <input type="text" ${dis} value="${escapeHtml(t5Ans.blank1)}" oninput="state.answers.t5.blank1=this.value" placeholder="(1)" class="code-input w-24 text-center text-xs sm:text-sm" />:  <span class="text-slate-400"># (1)</span>
+            <input type="text" ${dis} value="${escapeHtml(t5Ans.blank2)}" oninput="state.answers.t5.blank2=this.value" placeholder="(2)" class="code-input w-24 text-center text-xs sm:text-sm" />(graph, u, visited)  <span class="text-slate-400"># (2)</span>
+
+visited = []
+dfs(graph, 1, visited)</pre>`;
+      }
+    }
+
+    function toggleGraphTag(gKey, tag) {
+      const list = state.answers.t3[gKey];
+      const idx = list.indexOf(tag);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+      } else {
+        list.push(tag);
+      }
+      render();
+    }
+
+    function confirmFinishExam() {
+      openConfirmModal(
+        'Завершить и сдать СОР №2?',
+        'После отправки изменить ответы будет невозможно. Система сразу проверит работу и запишет ваш балл в журнал.',
+        () => finalizeExam(false)
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // ЭКРАН 3: РЕЗУЛЬТАТ УЧЕНИКА + ТАБЛИЦА ДЕСКРИПТОРОВ
+    // -------------------------------------------------------------------------
+    function renderStudentResultScreen() {
+      const sub = state.lastSubmission;
+      if (!sub) {
+        state.view = 'title';
+        return renderTitleScreen();
+      }
+      const g = sub.gradeInfo;
+      const badgeColor = g.percent >= 85
+        ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+        : g.percent >= 65
+          ? 'bg-blue-100 text-blue-800 border-blue-300'
+          : g.percent >= 40
+            ? 'bg-amber-100 text-amber-800 border-amber-300'
+            : 'bg-red-100 text-red-800 border-red-300';
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-200">
+              <div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2">
+                  Работа успешно сдана и сохранена
+                </span>
+                <h2 class="text-2xl font-bold text-slate-900">
+                  ${escapeHtml(sub.lastName)} ${escapeHtml(sub.firstName)}
+                </h2>
+                <p class="text-sm text-slate-500 mt-0.5">
+                  Класс: <strong>${escapeHtml(sub.grade)}</strong> • Вариант: <strong>${sub.variant} вариант</strong> • Сдано: ${sub.submittedAt}
+                </p>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <div class="text-right">
+                  <div class="text-xs text-slate-500 uppercase font-semibold">Итоговый балл</div>
+                  <div class="text-3xl font-extrabold text-slate-900">${g.totalScore} <span class="text-lg font-medium text-slate-500">/ ${g.maxScore}</span></div>
+                </div>
+                <div class="px-4 py-3 rounded-xl border font-bold text-xl ${badgeColor}">
+                  ${g.percent}%
+                </div>
+              </div>
+            </div>
+
+            <!-- Descriptors Table (just like in the official DOCX) -->
+            <div class="mt-6">
+              <h3 class="text-base font-bold text-slate-900 mb-3">
+                Рубрика и результаты по дескрипторам оценивания
+              </h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm official-table border-collapse">
+                  <thead>
+                    <tr>
+                      <th>Критерий оценивания</th>
+                      <th class="w-16 text-center">№</th>
+                      <th>Дескриптор (Обучающийся)</th>
+                      <th>Ваш ответ</th>
+                      <th class="w-20 text-center">Балл</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${g.descriptorResults.map(d => `
+                      <tr class="${d.earned ? 'bg-emerald-50/30' : 'bg-red-50/40'}">
+                        <td class="text-slate-700">${d.criterion}</td>
+                        <td class="text-center font-semibold text-slate-800">${d.task}</td>
+                        <td class="text-slate-800">${d.text}</td>
+                        <td class="font-mono-code text-xs ${d.earned ? 'text-emerald-700' : 'text-red-700'}">
+                          ${escapeHtml(d.studentVal)}
+                          ${!d.earned ? `<div class="text-slate-500 mt-0.5">Верно: ${escapeHtml(d.correctVal)}</div>` : ''}
+                        </td>
+                        <td class="text-center font-bold ${d.earned ? 'text-emerald-700' : 'text-red-600'}">
+                          ${d.earned} / ${d.max}
+                        </td>
+                      </tr>
+                    `).join('')}
+                    <tr class="bg-slate-100 font-bold">
+                      <td colspan="4" class="text-right text-slate-900">Всего баллов:</td>
+                      <td class="text-center text-blue-700">${g.totalScore} / ${g.maxScore}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+              <button onclick="resetForNextStudent()"
+                class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition">
+                На главную (следующий ученик)
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function resetForNextStudent() {
+      state.student = { firstName: '', lastName: '', grade: '11', variantChoice: '1' };
+      state.answers = createEmptyAnswers();
+      state.lastSubmission = null;
+      state.view = 'title';
+      render();
+    }
+
+    // -------------------------------------------------------------------------
+    // ЭКРАН 4: ПАНЕЛЬ УЧИТЕЛЯ (ЖУРНАЛ ВСЕХ СДАВШИХ УЧЕНИКОВ)
+    // -------------------------------------------------------------------------
+    function renderTeacherDashboard() {
+      const list = loadSubmissions();
+      const avgScore = list.length
+        ? (list.reduce((s, x) => s + x.gradeInfo.totalScore, 0) / list.length).toFixed(1)
+        : '0.0';
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-200">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Кабинет учителя</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
+                  Журнал результатов СОР №2 (11 класс)
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                  Всего сдано работ: <strong>${list.length}</strong> • Средний балл: <strong>${avgScore} / 20</strong>
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="exportCSV()" ${list.length === 0 ? 'disabled' : ''}
+                  class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 transition flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                  </svg>
+                  Скачать CSV (Excel)
+                </button>
+                <button onclick="confirmClearJournal()" ${list.length === 0 ? 'disabled' : ''}
+                  class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 disabled:opacity-40 transition">
+                  Очистить журнал
+                </button>
+              </div>
+            </div>
+
+            ${list.length === 0 ? `
+              <div class="py-14 text-center">
+                <div class="text-slate-400 text-sm mb-2">Пока нет ни одной сданной работы.</div>
+                <p class="text-xs text-slate-500">Когда ученики завершат тест в режиме ученика, их ФИО, баллы, ошибки и полные страницы работ появятся здесь.</p>
+              </div>
+            ` : `
+              <div class="mt-5 overflow-x-auto">
+                <table class="w-full text-sm border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-left text-xs font-semibold text-slate-600 uppercase">
+                      <th class="py-3 px-3">№</th>
+                      <th class="py-3 px-3">Фамилия и Имя</th>
+                      <th class="py-3 px-3">Класс</th>
+                      <th class="py-3 px-3">Вариант</th>
+                      <th class="py-3 px-3">Дата и время</th>
+                      <th class="py-3 px-3">Балл</th>
+                      <th class="py-3 px-3">Процент</th>
+                      <th class="py-3 px-3">Ошибок</th>
+                      <th class="py-3 px-3 text-right">Страница ученика</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200">
+                    ${list.map((sub, i) => `
+                      <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-3 text-slate-500 font-medium">${i + 1}</td>
+                        <td class="py-3 px-3 font-semibold text-slate-900">
+                          ${escapeHtml(sub.lastName)} ${escapeHtml(sub.firstName)}
+                        </td>
+                        <td class="py-3 px-3 text-slate-600">${escapeHtml(sub.grade)}</td>
+                        <td class="py-3 px-3">
+                          <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-xs font-medium">${sub.variant} вар.</span>
+                        </td>
+                        <td class="py-3 px-3 text-xs text-slate-500">${sub.submittedAt}</td>
+                        <td class="py-3 px-3 font-bold text-slate-900">${sub.gradeInfo.totalScore} / 20</td>
+                        <td class="py-3 px-3">
+                          <span class="px-2 py-0.5 rounded text-xs font-semibold ${sub.gradeInfo.percent >= 70 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                            ${sub.gradeInfo.percent}%
+                          </span>
+                        </td>
+                        <td class="py-3 px-3 font-semibold ${sub.gradeInfo.errorsCount === 0 ? 'text-emerald-600' : 'text-red-600'}">
+                          ${sub.gradeInfo.errorsCount}
+                        </td>
+                        <td class="py-3 px-3 text-right">
+                          <button onclick="openTeacherReview('${sub.id}')"
+                            class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium shadow-2xs transition">
+                            Открыть работу
+                          </button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function openTeacherReview(subId) {
+      state.reviewedSubmissionId = subId;
+      state.view = 'teacher-review';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function confirmClearJournal() {
+      openConfirmModal(
+        'Очистить весь журнал результатов?',
+        'Все сохранённые работы учеников будут безвозвратно удалены из журнала.',
+        async () => {
+          const itemsToDelete = [...submissionsCache];
+          submissionsCache = [];
+          render();
+          if (db && currentUser) {
+            try {
+              await Promise.all(
+                itemsToDelete.map((item) =>
+                  deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'sor2_submissions', item.id))
+                )
+              );
+            } catch (err) {
+              console.error('Ошибка при очистке журнала:', err);
+            }
+          }
+          showToast('Журнал очищен.');
+        }
+      );
+    }
+
+    function exportCSV() {
+      const list = loadSubmissions();
+      if (!list.length) return;
+      const BOM = '\uFEFF';
+      const headers = ['№', 'Фамилия', 'Имя', 'Класс', 'Вариант', 'Время сдачи', 'Баллы (из 20)', 'Процент (%)', 'Ошибок'];
+      const rows = list.map((sub, idx) => [
+        idx + 1,
+        sub.lastName,
+        sub.firstName,
+        sub.grade,
+        sub.variant,
+        sub.submittedAt,
+        sub.gradeInfo.totalScore,
+        sub.gradeInfo.percent,
+        sub.gradeInfo.errorsCount
+      ].map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(';'));
+
+      const csvContent = BOM + [headers.join(';'), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `СОР2_Информатика_11класс_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // -------------------------------------------------------------------------
+    // ЭКРАН 5: ПРОСМОТР УЧИТЕЛЕМ ПОЛНОЙ СТРАНИЦЫ УЧЕНИКА И ЕГО ОШИБОК
+    // -------------------------------------------------------------------------
+    function renderTeacherReview() {
+      const list = loadSubmissions();
+      const sub = list.find(s => s.id === state.reviewedSubmissionId);
+      if (!sub) {
+        state.view = 'teacher-dashboard';
+        return renderTeacherDashboard();
+      }
+
+      const g = sub.gradeInfo;
+
+      return `
+        <div class="space-y-6">
+          <!-- Back & Summary Bar -->
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <button onclick="state.view='teacher-dashboard'; render();"
+                class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                К журналу
+              </button>
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">
+                  Работа ученика: ${escapeHtml(sub.lastName)} ${escapeHtml(sub.firstName)} (${escapeHtml(sub.grade)} кл.)
+                </h2>
+                <p class="text-xs text-slate-500">
+                  Вариант: <strong>${sub.variant}</strong> • Сдано: ${sub.submittedAt}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <div class="text-right">
+                <div class="text-xs text-slate-500">Результат</div>
+                <div class="text-xl font-extrabold text-blue-700">${g.totalScore} / 20 (${g.percent}%)</div>
+              </div>
+              <div class="px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-bold">
+                Ошибок: ${g.errorsCount}
+              </div>
+            </div>
+          </div>
+
+          <!-- Descriptors Summary Table -->
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">Сводка баллов по дескрипторам</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs official-table border-collapse">
+                <thead>
+                  <tr>
+                    <th class="w-14 text-center">Зад.</th>
+                    <th>Дескриптор</th>
+                    <th>Ответ ученика</th>
+                    <th>Эталон</th>
+                    <th class="w-16 text-center">Балл</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${g.descriptorResults.map(d => `
+                    <tr class="${d.earned ? 'bg-emerald-50/30' : 'bg-red-50/40'}">
+                      <td class="text-center font-bold">${d.task}</td>
+                      <td>${d.text}</td>
+                      <td class="font-mono-code ${d.earned ? 'text-emerald-700' : 'text-red-700 font-semibold'}">${escapeHtml(d.studentVal)}</td>
+                      <td class="font-mono-code text-slate-700">${escapeHtml(d.correctVal)}</td>
+                      <td class="text-center font-bold ${d.earned ? 'text-emerald-700' : 'text-red-600'}">${d.earned}/${d.max}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Full Copy of Student's Exam Page with Green/Red Highlights -->
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 px-1">
+              Полная копия страницы сданного теста ученика
+            </div>
+            ${renderExamScreen(sub.variant, sub.answers, true, g)}
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Привязываем функции к window для обработчиков onclick/oninput в HTML
+    Object.assign(window, {
+      switchToStudentMode,
+      openTeacherAuth,
+      closeTeacherAuth,
+      submitTeacherAuth,
+      closeConfirmModal,
+      handleRegInput,
+      startExam,
+      toggleGraphTag,
+      confirmFinishExam,
+      resetForNextStudent,
+      openTeacherReview,
+      confirmClearJournal,
+      exportCSV,
+      render,
+      state
+    });
+
+    // Initial render & cloud sync
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+      initCloudStorage();
+    });
+  </script>
+</body>
+</html>
